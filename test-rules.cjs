@@ -15,3 +15,17 @@ assert.equal(run(`planImageRows({measureText:s=>({width:s.length*10})},{title:'P
 assert.equal(run(`planImageRows({measureText:s=>({width:s.length*10})},{title:'Pescaria',date:'2026-12-01',place:'Lago',notes:'Lembrar água',tasks:[]}).some(r=>r.text==='Lembrar água')`),true);
 assert.equal(run(`db.items[0].qty`),5);
 console.log('PASS: 11 additional assertions covering planner migration, normalization, checklist, export text wrapping and inventory preservation.');
+// v1.2 regression tests — optional links, guided slots and export filtering
+assert.equal(run(`normalizePlans([{id:'p',title:'Pescaria',notes:'levar água',tasks:[],kitIds:['k','k','<bad>']}])[0].kitIds.join(',')`),'k');
+assert.equal(run(`normalizePlans([{id:'p',title:'Pescaria',tasks:[]}])[0].kitIds.length`),0);
+assert.equal(run(`slotsFor('Boia').some(s=>s[1].includes('Boia'))`),true);
+assert.equal(run(`slotsFor('Fundo').some(s=>s[1].includes('Boia'))`),false);
+assert.equal(run(`slotsFor('Isca artificial').some(s=>s[1].includes('Isca artificial'))`),true);
+assert.equal(run(`slotIndexes([{id:'r',qty:1},{id:'c',qty:1},{id:'l',qty:1}],slotsFor('Boia')).slice(0,3).join(',')`),'0,1,2');
+assert.equal(run(`slotIndexes([{id:'r',qty:1},{id:'r',qty:1}],slotsFor('Boia'))[0]`),0);
+assert.equal(run(`planImageRows({measureText:s=>({width:s.length*10})},{title:'Teste',tasks:[{text:'Concluída',group:'Comprar iscas',done:true},{text:'Pendente',group:'Comprar iscas',done:false}]},true).some(r=>r.text?.includes('Concluída'))`),false);
+assert.equal(run(`planImageRows({measureText:s=>({width:s.length*10})},{title:'Teste',tasks:[],kitIds:['k']}).some(r=>r.text?.includes('Montagem'))`),true);
+assert.equal(run(`planImageRows({measureText:s=>({width:s.length*10})},{title:'Teste',tasks:[],notes:'Lembrete'}).some(r=>r.text==='Lembrete')`),true);
+assert.equal(run(`planImageRows({measureText:s=>({width:s.length*10})},{title:'Teste',tasks:[],notes:'Lembrete'}).some(r=>r.text?.includes('0 de 0'))`),false);
+assert.equal(run(`categoryIcon('Vara').includes('<svg')`),true);
+console.log('PASS: 12 additional assertions covering kit links, guided slots, optional modalities, export filtering and category icons.');
