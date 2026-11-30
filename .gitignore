@@ -1,0 +1,13 @@
+# Dados privados e arquivos locais
+*.json
+*.zip
+.env
+.env.*
+backups/
+backup/
+node_modules/
+public/
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
