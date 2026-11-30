@@ -46,3 +46,6 @@ O pacote inclui `.github/workflows/pages.yml` para testar e publicar no GitHub P
 ### Validação V1.2
 
 `node --check app.js`, `node --check sw.js`, `node test-rules.cjs`: 34 assertions aprovadas (22 existentes + 12 novas). Teste funcional em Chromium com HTML/CSS/JS locais injetados e armazenamento simulado: criação de pescaria, tarefas, anotações, checklist, prévia/download PNG, montagem guiada, vínculo com conjunto, sem overflow horizontal nas larguras 960/768/390/320 px e lista sticky. O bloqueio de navegação por política do ambiente impediu teste real no endereço hospedado: confirmar IndexedDB, service worker/PWA e atualização de cache no Chrome real. Dados de teste não integram o pacote.
+
+### V1.2.1
+Seletores personalizados com teclado e fallback nativo em navegadores sem Popover API; confirmações internas; checklist unificado com categorias preservadas e exportação correspondente. Sem alteração de esquema de dados.
