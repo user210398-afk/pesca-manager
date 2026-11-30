@@ -1,4 +1,4 @@
-# Pesca — Meu equipamento · 1.1 · uso pessoal
+# Pesca — Meu equipamento · 1.3 · uso pessoal
 
 Aplicação web estática, independente, sem dependências de build, conta, API ou servidor de dados. O catálogo começa vazio.
 
@@ -49,3 +49,12 @@ O pacote inclui `.github/workflows/pages.yml` para testar e publicar no GitHub P
 
 ### V1.2.1
 Seletores personalizados com teclado e fallback nativo em navegadores sem Popover API; confirmações internas; checklist unificado com categorias preservadas e exportação correspondente. Sem alteração de esquema de dados.
+
+
+## V1.3 — Motor de análise técnica e sugestões
+- Em Conjuntos, escolha modalidade e espécie-alvo. Use **Sugerir combinações** para comparar até quatro alternativas do catálogo, com critérios e pendências explicados. A busca mantém até 40 estados intermediários por etapa; não é exaustiva. Não inventa produtos nem reserva automaticamente. A espécie orienta recomendações qualitativas, não determina uma libragem universal. Boia cevadeira, torpedo e superfície com anzol ou artificial são reconhecidos.
+- Análise em tempo real: disponibilidade, componentes pendentes, tipo de vara/recolhimento, faixa nominal da linha, casting, sustentação útil da boia, capacidade de linha de referência, drag medido e conservação. Valores em branco são desconhecidos. O peso parcial é apenas limite inferior; pese todo o conjunto com isca e ceva. As medidas opcionais `castWeight`, `floatLoad`, `dragSet` e `lineNeeded` são campos aditivos dos conjuntos, preservados no JSON; o banco e a chave não mudam. Refaça medições ao alterar componentes. Aplicar uma sugestão substitui componentes após confirmação e limpa as medidas da montagem anterior.
+- **Enviar pendências** no conjunto salvo adiciona os componentes escolhidos como tarefas de preparação/conferência à pescaria selecionada, sem duplicar tarefas pendentes iguais. Não altera quantidades nem efetua compras.
+- Critérios atendidos não significam segurança garantida. Uma incompatibilidade de tipo, excesso nominal ou indisponibilidade são separados de avisos e dados ausentes. Capacidade só é comparada para o diâmetro de referência; material, nós, geometria e condições reais exigem verificação. Drag máximo de catálogo não é drag regulado. A margem de 30% é heurística e não uma prescrição universal. A carga suspensa deve ser informada separadamente do peso arremessado. Não calcula metragem instalada/consumida ainda.
+- Referências técnicas consultadas: Lamiglas, Rod Education (https://www.lamiglas.com/pages/rod-education); Fishing World, Fishing rod ratings (https://fishingworld.com.au/how-to/fishing-rod-ratings/); Shimano, Reel Sedona (https://fish.shimano.com/en-GB/product/reels/spinning/frontdrag/a075f00003s9eq8qai.html); Guia Pesca Esportiva, Como pescar em pesqueiro (https://guiapescaesportiva.com.br/blog/pesca-em-pesqueiro-guia-completo/). As dicas por espécie são orientações gerais, não regras normativas ou garantia de eficácia.
+- Validação: 66 verificações automatizadas (38 anteriores + 28 novas); Chromium isolado com armazenamento simulado: seleção, sugestões, carga e boia, salvar, enviar pendências e não duplicar, confirmação/cancelamento, preservação da montagem e overflow em 320/390 px. IndexedDB e PWA reais ainda não foram testados nesta atualização. Sem mudanças de arquitetura, dependências ou workflow.
