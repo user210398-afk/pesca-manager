@@ -33,3 +33,16 @@ O pacote inclui `.github/workflows/pages.yml` para testar e publicar no GitHub P
 - Próxima pescaria: listas independentes, data/local opcionais, tarefas organizadas por categoria, marcação de conclusão e anotações livres. Baixar imagem gera PNG localmente, incluindo as tarefas e o texto, com quebra de linhas. Listas excessivamente longas precisam ser divididas.
 - Mantém o mesmo banco IndexedDB e chaves locais da versão 1.0. Backups antigos recebem uma lista de pescarias vazia; o backup v4 inclui as listas. Exporte um backup antes de atualizar.
 - Sincronização entre dispositivos não implementada. O teste real do navegador foi novamente bloqueado por política administrativa.
+
+## V1.2 — Espaço pessoal e bancada guiada
+
+- Navegação com cinco áreas: barra lateral ampla/compacta e navegação inferior em telas estreitas. Disponibilidade e histórico em Ajustes.
+- Preparação da pescaria: campos de tarefas por categoria no cadastro (uma tarefa por linha), edição direta das notas com gravação local, listas com posicionamento sticky, duplicação e vínculo com conjuntos. Vínculos não reservam unidades automaticamente.
+- Exportação PNG com prévia, filtro de tarefas pendentes, anotações e conjuntos selecionados. Sem tarefas, omite o indicador 0/0.
+- Bancada visual esquemática com slots por modalidade, seleção de equipamentos e componentes adicionais. A análise é preliminar; não substitui o conhecimento técnico do pescador. As quantidades ainda representam unidades, não metros de linha.
+- Controles nativos preservados para teclado e dispositivos móveis, com aparência fechada estilizada. O menu aberto pode seguir o sistema operacional.
+- Mesmo banco IndexedDB (`pesca-web`), chave e estrutura de dados anteriores. Novo campo opcional `kitIds` nas listas. Backups antigos continuam compatíveis. Sem conta ou sincronização entre aparelhos.
+
+### Validação V1.2
+
+`node --check app.js`, `node --check sw.js`, `node test-rules.cjs`: 34 assertions aprovadas (22 existentes + 12 novas). Teste funcional em Chromium com HTML/CSS/JS locais injetados e armazenamento simulado: criação de pescaria, tarefas, anotações, checklist, prévia/download PNG, montagem guiada, vínculo com conjunto, sem overflow horizontal nas larguras 960/768/390/320 px e lista sticky. O bloqueio de navegação por política do ambiente impediu teste real no endereço hospedado: confirmar IndexedDB, service worker/PWA e atualização de cache no Chrome real. Dados de teste não integram o pacote.
