@@ -1,4 +1,4 @@
-# Pesca — Meu equipamento · 1.0 inicial
+# Pesca — Meu equipamento · 1.1 · uso pessoal
 
 Aplicação web estática, independente, sem dependências de build, conta, API ou servidor de dados. O catálogo começa vazio.
 
@@ -8,21 +8,28 @@ Aplicação web estática, independente, sem dependências de build, conta, API 
 3. Para uso imediato sem servidor, abra o arquivo independente Pesca-Web.html fornecido separadamente. O armazenamento de páginas `file:` varia entre navegadores; exporte backup. PWA exige localhost ou HTTPS.
 
 ## Cadastro e uso
-- Visão geral > + Produto. Escolha categoria, informe nome e quantidade; acrescente especificações, foto e localização conforme disponível.
-- Catálogo > Entrada / Retirada para registrar compras, perdas, consumo, etc. Quantidade zero preserva o cadastro. Excluir é definitivo e bloqueado se o produto estiver ligado a um conjunto.
+- Visão geral > + Equipamento. Escolha categoria, informe nome e quantidade; acrescente especificações, foto e localização conforme disponível.
+- Equipamentos > Entrada / Retirada para registrar compras, perdas, consumo, etc. Quantidade zero preserva o cadastro. Excluir é definitivo e bloqueado se o produto estiver ligado a um conjunto.
 - Conjuntos > + Conjunto. Adicione os produtos e quantidades, configure modalidade e espécie, e opcionalmente reserve. Reservas não são consumo. Se o saldo diminuir abaixo da reserva, solicitação de confirmação libera reservas afetadas e preserva as montagens.
 - Dados e backup > Exportar JSON, incluindo fotografias enviadas pelo usuário. Importar substitui todo o inventário após confirmação; exporte o atual primeiro. Backups JSON da v2 anterior são aceitos pelo importador, sujeito à validação dos dados.
 - Dados e backup > Categorias personalizadas. Categorias técnicas padrão não podem ser apagadas.
 
 ## Hospedagem
-O pacote inclui `.github/workflows/pages.yml` para testar e publicar no GitHub Pages a partir da branch `main`. Após o primeiro push, abra Settings > Pages e selecione GitHub Actions como fonte. Se o primeiro deploy falhar por Pages ainda não configurado, execute novamente o workflow em Actions. O deploy publica somente os oito arquivos estáticos listados no workflow. Não há publicação realizada ainda. HTTPS permite service worker, cache offline e instalação PWA em navegadores compatíveis. Não envie backups ou fotos pessoais ao repositório público; mantenha-os em pasta externa.
+O pacote inclui `.github/workflows/pages.yml` para testar e publicar no GitHub Pages a partir da branch `main`. Após o primeiro push, abra Settings > Pages e selecione GitHub Actions como fonte. Se o primeiro deploy falhar por Pages ainda não configurado, execute novamente o workflow em Actions. O deploy publica somente os oito arquivos estáticos listados no workflow. A publicação é realizada a partir da branch main, após aprovação dos testes. HTTPS permite service worker, cache offline e instalação PWA em navegadores compatíveis. Não envie backups ou fotos pessoais ao repositório público; mantenha-os em pasta externa.
 
 ## Dados e limitações
 - IndexedDB por origem/perfil do navegador; fallback localStorage. O inventário não sincroniza entre dispositivos e não migra automaticamente de um arquivo local para um site hospedado. Use backup JSON. Limpar dados do navegador pode apagar o catálogo. Evite editar em múltiplas abas ao mesmo tempo.
 - Fotos locais são redimensionadas até 1000 px e incorporadas ao backup; fotos remotas importadas dependem de conexão.
-- Quantidades representam unidades inteiras; linha é contabilizada por unidade de estoque, não por metragem consumida. Preço é informativo.
+- Quantidades representam unidades inteiras; linha é contabilizada por unidade de estoque, não por metragem consumida. Campos antigos de preço e mínimo permanecem preservados nos dados, mas não são exibidos ou utilizados nos alertas da versão pessoal.
 - Compatibilidade preliminar: tipo de vara, faixa de resistência nominal da linha, peso conhecido versus casting, estoque disponível. Não valida ajuste físico completo, capacidade real de linha, drag, nós, sustentação ou eficácia por espécie. Dados ausentes limitam a análise.
-- Sem sincronização, recomendações automáticas por espécie, diário, manutenção ou histórico de capturas nesta versão inicial.
+- Sem sincronização, recomendações automáticas por espécie, diário, manutenção ou histórico de capturas nesta versão.
 
 ## Validação
-`node --check app.js`, `node --check sw.js`, `node test-rules.cjs`. Regras testadas em VM Node sem navegador. O ambiente de execução bloqueou navegação Chromium por política administrativa; QA visual, upload real de fotos, persistência IndexedDB, instalação PWA e importação/exportação ponta a ponta precisam de teste no navegador real. Não há dados fictícios incluídos.
+`node --check app.js`, `node --check sw.js`, `node test-rules.cjs`. Regras testadas em VM Node sem navegador. O ambiente de execução bloqueou navegação Chromium por política administrativa; QA visual, upload real de fotos, persistência IndexedDB, instalação PWA e importação/exportação ponta a ponta precisam de teste no navegador real. Não há dados fictícios incluídos. Os testes v1.1 cobrem também migração das listas, normalização e quebra de texto do PNG; não verificam a geração real da imagem.
+
+## Novidades 1.1
+- Interface compacta, cabeçalho com altura estável, filtros de categoria, visualização galeria/lista e ficha individual.
+- Cadastro manual simplificado; fotos são opcionais e não são escaneadas.
+- Próxima pescaria: listas independentes, data/local opcionais, tarefas organizadas por categoria, marcação de conclusão e anotações livres. Baixar imagem gera PNG localmente, incluindo as tarefas e o texto, com quebra de linhas. Listas excessivamente longas precisam ser divididas.
+- Mantém o mesmo banco IndexedDB e chaves locais da versão 1.0. Backups antigos recebem uma lista de pescarias vazia; o backup v4 inclui as listas. Exporte um backup antes de atualizar.
+- Sincronização entre dispositivos não implementada. O teste real do navegador foi novamente bloqueado por política administrativa.
