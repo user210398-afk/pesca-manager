@@ -1,6 +1,6 @@
 // Tests of business rules, no browser dependency; not full UI QA.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-let app={};let c=vm.createContext({console,document:{querySelector:()=>app,querySelectorAll:()=>[]},window:{},confirm:()=>true,alert:()=>{},setTimeout,clearTimeout});let src=fs.readFileSync(path.join(__dirname,'app.js'),'utf8').replace(/setupPersonalUI\(\);\s*init\(\);\s*$/,'');vm.runInContext(src,c);const run=x=>vm.runInContext(x,c);
+let app={};let c=vm.createContext({console,URL,document:{querySelector:()=>app,querySelectorAll:()=>[]},window:{},confirm:()=>true,alert:()=>{},setTimeout,clearTimeout});let src=fs.readFileSync(path.join(__dirname,'app.js'),'utf8').replace(/setupPersonalUI\(\);\s*init\(\);\s*$/,'');vm.runInContext(src,c);const run=x=>vm.runInContext(x,c);
 (async()=>{run(`askConfirmation=async()=>true`);run(`db={items:[{id:'b',cat:'Boia',name:'Boia',qty:5,weight:20,min:1},{id:'r',cat:'Vara',name:'Vara',qty:1,rodtype:'Carretilha',lbmin:10,lbmax:20,castmax:40},{id:'c',cat:'Carretilha',name:'Carretilha',qty:1},{id:'m',cat:'Molinete',name:'Molinete',qty:1},{id:'l',cat:'Linha',name:'Linha',qty:1,strength:15}],kits:[{id:'k',name:'Montagem',reserved:true,parts:[{id:'b',qty:2}]}],moves:[],categories:[]}`);
 assert.equal(run(`available('b')`),3);assert.equal(run(`available('b','k')`),5);assert.equal(run(`checks({id:'new',parts:[{id:'b',qty:2},{id:'b',qty:2}]}).some(c=>c[1].includes('Estoque insuficiente'))`),true);assert.equal(run(`checks({id:'new',parts:[{id:'r',qty:1},{id:'c',qty:1},{id:'l',qty:1},{id:'b',qty:1}]}).filter(c=>c[0]==='ok').length`),3);assert.equal(run(`checks({id:'new',parts:[{id:'r',qty:1},{id:'m',qty:1},{id:'l',qty:1},{id:'b',qty:3}]}).filter(c=>c[0]==='warn').length`),2);assert.equal(await run(`resolveReservations('b',1).then(()=>db.kits[0].reserved)`),false);assert.equal(run(`db.kits[0].parts.length`),1);assert.equal(run(`recordMove(item('b'),5,1,'Perda','');db.moves[0].delta`),-4);assert.equal(run(`db.moves[0].after`),1);assert.equal(run(`db.categories.push('Ferramenta');syncCats();cats.includes('Ferramenta')`),true);assert.equal(run(`esc('<script>')`),'&lt;script&gt;');console.log('PASS: 11 assertions covering stock, reservation, duplicate parts, compatibility, loss, movement, category and escaping.');
 // v1.1 planner and backwards compatibility tests
@@ -66,4 +66,32 @@ assert.equal(run(`positive13('')===null&&positive13('0')===null&&nonnegative13('
 assert.equal(run(`test13({parts:[...basic13.parts,{id:'missing',qty:1}]},'Disponibilidade','bad')`),true);
 assert.equal(run(`speciesAdvice13('Tilápia').includes('discreta')`),true);
 console.log('PASS: 28 additional assertions covering casting, buoyancy, drag, line capacity, incomplete data, modality, suggestions, reservations and missing components.');
+// V1.4 — fishery directory, independent of inventory
+assert.equal(run(`normalizeFisheries14(undefined).length`),0);
+assert.equal(run(`fishNum14('',-90,90)===null&&fishNum14(0,-90,90)===0&&fishNum14(91,-90,90)===null`),true);
+assert.equal(run(`fishURL14('javascript:alert(1)')`),'');
+assert.equal(run(`fishURL14('https://example.com/test')`),'https://example.com/test');
+assert.equal(run(`fishLocated14(fishRecord14({name:'A'}))`),false);
+assert.equal(run(`fishLocated14(fishRecord14({name:'A',location:{latitude:-23,longitude:-47}}))`),true);
+assert.equal(run(`fishPrice14({value:''}).value`),null);
+assert.equal(run(`fishPrice14({value:0}).value`),0);
+const fixture='Título,Nota,URL,Tags,Comentar\r\n,,,,\r\n"Lago, A","Nota \"\"citada\"\"",https://example.com/maps,tag,comentário\r\n';
+c.fixture14=fixture;
+assert.equal(run(`parseFishCSV14(fixture14).length`),1);
+assert.equal(run(`parseFishCSV14(fixture14)[0].name`),'Lago, A');
+assert.equal(run(`parseFishCSV14(fixture14)[0].source.note`),'Nota "citada"');
+assert.equal(run(`parseFishCSV14(fixture14)[0].source.comment`),'comentário');
+assert.equal(run(`fishMerge14(parseFishCSV14(fixture14),parseFishCSV14(fixture14)).added`),0);
+assert.equal(run(`(()=>{const a=parseFishCSV14(fixture14);a[0].name='Meu nome';a[0].information.notes='Minha nota';a[0].visits.push(fishVisit14({worked:'Ração'}));const m=fishMerge14(a,parseFishCSV14(fixture14));return m.records[0].name==='Meu nome'&&m.records[0].information.notes==='Minha nota'&&m.records[0].visits[0].worked==='Ração'&&m.skipped===1})()`),true);
+assert.equal(run(`fishMerge14([],parseFishCSV14(fixture14)).added`),1);
+assert.equal(run(`normalizeFisheries14([{id:'same',name:'A'},{id:'same',name:'B'}]).length`),1);
+assert.equal(run(`fishRecord14({name:'A',information:{nightFishing:'Não'}}).information.nightFishing`),'Não');
+assert.equal(run(`fishRecord14({name:'A',lakes:[{name:'Lago 1'},{name:'Lago 2'}]}).lakes.length`),2);
+assert.equal(run(`fishRecord14({name:'A',visits:[{date:'2026-12-01',worked:'Isca'}]}).visits[0].worked`),'Isca');
+assert.equal(run(`fishRecord14({name:'A',information:{prices:[{label:'Entrada',value:100,date:'2026-12-01'}]}}).information.prices[0].value`),100);
+assert.equal(run(`fishImportRecords14(JSON.stringify({format:'pesca-manager-fishery-staging',records:[{name:'A'}]}),'a.json').length`),1);
+assert.throws(()=>run(`fishImportRecords14(JSON.stringify({items:[],kits:[]}),'a.json')`));
+assert.equal(run(`fishRecord14({name:'A',map:{features:{type:'FeatureCollection',features:[{id:'x'}]}}}).map.features.features[0].id`),'x');
+assert.equal(run(`(()=>{const before=JSON.stringify(db.items);fishMerge14([],parseFishCSV14(fixture14));return JSON.stringify(db.items)===before})()`),true);
+console.log('PASS: 24 additional assertions covering fishery import, identity, preserved edits, missing coordinates, prices, visits, map schema and backup compatibility.');
 })().catch(e=>{console.error(e);process.exitCode=1});
