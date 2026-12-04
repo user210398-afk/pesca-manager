@@ -1,12 +1,12 @@
 'use strict';
 // A release is a complete, verified shell. Never mix assets across releases.
-const RELEASE = '1.5.0';
+const RELEASE = '1.5.1';
 const CACHE = 'pesca-web-' + RELEASE;
 const ROOT = new URL('./', self.location.href);
 const SHELL = /* BEGIN GENERATED SHELL */ {
-  "index.html": "sha256-6LshTcLyyBNF7To5PLAY7qHqqQlDHMuIHqCZpy/A9Tw=",
+  "index.html": "sha256-QjJp1rNpaf3zxVNXMKn6Ic4hfOqSWTGcpeGwzJ8RfPU=",
   "styles.css": "sha256-cd0klU81l1nC/oJZi8WImaJqcNSImWXsVnleWFVB9NQ=",
-  "app.js": "sha256-fJOiHmZnT9jBiecb1HI5OyO9rfaNDX3cUADVsvbEcRI=",
+  "app.js": "sha256-KihbcVEOxuJ/9ghmZdb2u39enmyz6ix+C7C9oeuV7Z8=",
   "manifest.webmanifest": "sha256-cWhdTuL7feiu79XSxyYD92rF8oZR+/GDvR7vL//qMKA=",
   "icon.svg": "sha256-qVeqn4PpMN7kG1sqQGJ5+ha9+sI9McRT4C4Yc4A6/3g=",
   "icon-192.png": "sha256-XFjekK4ZY9r1ISUKhGUATc/PCcptceN7D6Tl0c5bAOs=",

@@ -95,5 +95,23 @@ assert.equal(run(`fishRecord14({name:'A',map:{features:{type:'FeatureCollection'
 assert.equal(run(`(()=>{const before=JSON.stringify(db.items);fishMerge14([],parseFishCSV14(fixture14));return JSON.stringify(db.items)===before})()`),true);
 console.log('PASS: 24 additional assertions covering fishery import, identity, preserved edits, missing coordinates, prices, visits, map schema and backup compatibility.');
 await require("./test-research.cjs").run(run);
+// V1.5.1: recover already accepted records without reimporting or overwriting.
+let qa151Count=0;const check151=(expr,expected)=>{assert.equal(run(expr),expected);qa151Count++};
+run(`var saved151=researchPlan15([qaFish15,qaOther15],qaRecords15,[{...qaChoice15,apply:false}]).records, before151=JSON.stringify(saved151), applied151=researchSavedPlan151(saved151,['different-id']);`);
+check151('applied151.applied',1);check151('applied151.locations',1);check151('applied151.records[0].location.latitude',-22.1);check151('applied151.records[0].research[0].applied','Coordenadas preenchidas');check151('JSON.stringify(saved151)===before151',true);check151('applied151.records[1]===saved151[1]',true);check151('applied151.records[0].information.notes','Manual');check151('applied151.records[0].visits[0].worked','Manual');check151('applied151.records[0].lakes[0].name','Lago manual');check151('applied151.records[0].favorite',true);
+check151('researchSavedPlan151(applied151.records,["different-id"]).applied',0);check151('researchSavedPlan151(applied151.records,["different-id"]).already',1);check151('researchSavedPlan151(saved151,[]).applied',0);check151('researchSavedPlan151(saved151,["other"]).applied',0);
+check151('(()=>{const r=JSON.parse(JSON.stringify(saved151[0]));r.location.latitude=1;return researchSavedPlan151([r],[r.id]).occupied})()',1);
+check151('(()=>{const r=JSON.parse(JSON.stringify(saved151[0]));r.research[0].editedText="-99, -47";const z=researchSavedPlan151([r],[r.id]);return z.invalid===1&&z.records[0]===r})()',true);
+check151('(()=>{const r=JSON.parse(JSON.stringify(saved151[0]));r.research[0].editedText="-21, -46";return researchSavedPlan151([r],[r.id]).records[0].location.latitude})()',-21);
+check151('(()=>{const r=JSON.parse(JSON.stringify(applied151.records[0]));r.location.latitude=null;r.location.longitude=null;r.location.source="";return researchSavedPlan151([r],[r.id]).applied})()',0);
+check151('fishRecord14(JSON.parse(JSON.stringify(applied151.records[0]))).research[0].applied','Coordenadas preenchidas');
+check151('(()=>{const r=JSON.parse(JSON.stringify(saved151[0]));r.research[0].target="";return researchSavedPlan151([r],[r.id]).reference})()',1);
+check151('(()=>{const r=JSON.parse(JSON.stringify(saved151[0]));r.research[0].target="price";r.research[0].price={label:"Entrada",value:50};r.research[0].editedText="Preço editado";return researchSavedPlan151([r],[r.id]).invalid})()',1);
+check151('(()=>{const r=JSON.parse(JSON.stringify(saved151[0]));r.research[0].target="price";r.research[0].price={label:"Entrada",value:50};r.information.prices=[{label:"Entrada",value:99}];const z=researchSavedPlan151([r],[r.id]);return z.occupied===1&&z.records[0].information.prices[0].value===99})()',true);
+if(process.env.PESCA_RESEARCH_QA){
+ run(`var oldSaved151=researchPlan15(actualFishes15,real15,actualChoices15.map(x=>({...x,apply:false}))).records, full151=researchSavedPlan151(oldSaved151,oldSaved151.map(r=>r.id));`);
+ check151('oldSaved151.reduce((n,r)=>n+r.research.length,0)',149);check151('full151.applied',49);check151('full151.reference',100);check151('full151.invalid',0);check151('full151.locations',5);check151('full151.records.filter(fishLocated14).length',5);check151('full151.records.flatMap(r=>r.information.prices).length',10);check151('full151.records.every(r=>r.information.notes==="Preservar"&&r.visits[0].worked==="Pessoal")',true);check151('full151.records.every(r=>r.lakes.length===0)',true);check151('researchSavedPlan151(full151.records,full151.records.map(r=>r.id)).applied',0);check151('normalizeFisheries14(JSON.parse(JSON.stringify(full151.records))).reduce((n,r)=>n+r.research.filter(researchApplied151).length,0)',49);check151('researchTopic151(full151.records[0],"strategy").includes("Mocotó")||researchTopic151(full151.records[0],"strategy").includes("mocotó")',true);check151('researchTopic151(full151.records[0],"lakes").includes("Dois lagos")',true);
+}
+console.log(`PASS: ${qa151Count} saved research recovery assertions.`);
 await require("./test-sw.cjs").run();
 })().catch(e=>{console.error(e);process.exitCode=1});
