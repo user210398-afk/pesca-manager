@@ -94,5 +94,6 @@ assert.throws(()=>run(`fishImportRecords14(JSON.stringify({items:[],kits:[]}),'a
 assert.equal(run(`fishRecord14({name:'A',map:{features:{type:'FeatureCollection',features:[{id:'x'}]}}}).map.features.features[0].id`),'x');
 assert.equal(run(`(()=>{const before=JSON.stringify(db.items);fishMerge14([],parseFishCSV14(fixture14));return JSON.stringify(db.items)===before})()`),true);
 console.log('PASS: 24 additional assertions covering fishery import, identity, preserved edits, missing coordinates, prices, visits, map schema and backup compatibility.');
+await require("./test-research.cjs").run(run);
 await require("./test-sw.cjs").run();
 })().catch(e=>{console.error(e);process.exitCode=1});
