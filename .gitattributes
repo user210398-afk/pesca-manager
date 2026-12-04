@@ -1,0 +1,9 @@
+# PWA integrity uses the exact published bytes; avoid CRLF transformations.
+/index.html text eol=lf
+/styles.css text eol=lf
+/app.js text eol=lf
+/sw.js text eol=lf
+/manifest.webmanifest text eol=lf
+/icon.svg text eol=lf
+/icon-192.png binary
+/icon-512.png binary
